@@ -27,6 +27,7 @@ class MainWindow:
         self.output_filename = tk.StringVar(value=default_merged_basename())
         self.lossless_only = tk.BooleanVar(value=not DEFAULT_BOOST_AUDIO)
         self.transcribe_after_merge = tk.BooleanVar(value=DEFAULT_TRANSCRIBE_AFTER_MERGE)
+        self.export_srt = tk.BooleanVar(value=False)
         self._status_text = tk.StringVar(value="就绪")
 
         main = tk.Frame(root, padx=10, pady=10)
@@ -86,12 +87,26 @@ class MainWindow:
         transcribe_row.pack(fill=tk.X, pady=(0, 2))
         self.chk_transcribe = ttk.Checkbutton(
             transcribe_row,
-            text="合并后转文字（远程 API，生成同名 .txt）",
+            text="合并后转文字（生成同名 .txt）",
             variable=self.transcribe_after_merge,
         )
         self.chk_transcribe.pack(side=tk.LEFT)
         self.btn_stt_settings = ttk.Button(transcribe_row, text="转写 API 设置…")
         self.btn_stt_settings.pack(side=tk.LEFT, padx=(8, 0))
+
+        ttk.Label(
+            main,
+            text="转写耗时参考：10 分钟成片约 1～5 分钟（云端处理，视队列与网络而定）",
+            wraplength=680,
+            foreground="gray",
+        ).pack(anchor=tk.W, pady=(0, 2))
+
+        self.chk_export_srt = ttk.Checkbutton(
+            main,
+            text="同时生成字幕文件（.srt，软字幕，不重新编码视频；仅腾讯云）",
+            variable=self.export_srt,
+        )
+        self.chk_export_srt.pack(anchor=tk.W, pady=(0, 4))
 
         self.stt_config_status = tk.StringVar(value="")
         ttk.Label(

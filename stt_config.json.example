@@ -1,8 +1,19 @@
 {
-  "provider": "openai_whisper",
-  "api_base": "https://api.openai.com/v1",
-  "api_key": "sk-你的密钥",
-  "model": "whisper-1",
-  "language": "zh",
-  "max_audio_mb": 24
+  "provider": "tencent_asr",
+  "providers": {
+    "openai_whisper": {
+      "api_base": "https://api.openai.com/v1",
+      "api_key": "",
+      "model": "whisper-1",
+      "language": "zh"
+    },
+    "tencent_asr": {
+      "secret_id": "",
+      "secret_key": "",
+      "region": "ap-shanghai",
+      "engine_model_type": "16k_zh"
+    }
+  },
+  "export_srt": false,
+  "max_upload_mb": 5
 }

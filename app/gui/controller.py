@@ -14,6 +14,8 @@ from app.gui.stt_settings import open_stt_settings_dialog, prompt_stt_settings_i
 from app.core.merger import merge_with_concat_copy
 from app.core.scanner import collect_video_paths
 from app.core.stt import transcribe_txt_path, validate_stt_config
+from app.core.stt.config_loader import PROVIDER_TENCENT, load_stt_config
+from app.core.stt.service import transcribe_srt_path
 from app.gui import widgets
 from app.gui.window import MainWindow
 from app.utils.filename import resolve_output_basename
@@ -95,7 +97,14 @@ class MergeController:
     def refresh_stt_config_status(self) -> None:
         err = validate_stt_config(STT_CONFIG_PATH)
         if err is None:
-            self._view.set_stt_config_status("转写 API：已配置（可在「转写 API 设置…」中修改）")
+            try:
+                cfg = load_stt_config(STT_CONFIG_PATH)
+                name = "腾讯云" if cfg.provider == PROVIDER_TENCENT else "OpenAI 兼容"
+            except (OSError, ValueError):
+                name = "已配置"
+            self._view.set_stt_config_status(
+                f"转写 API：{name} 已配置（可在「转写 API 设置…」中修改）"
+            )
         else:
             self._view.set_stt_config_status(f"转写 API：未配置 — {err}")
 
@@ -135,6 +144,8 @@ class MergeController:
             "--txt",
             str(txt_path),
         ]
+        if self._view.export_srt.get():
+            cmd.append("--export-srt")
 
         try:
             proc = subprocess.Popen(
@@ -275,6 +286,8 @@ class MergeController:
             if transcribe_started:
                 txt = transcribe_txt_path(result_path)
                 msg += f"\n\n转写已在后台进行，完成后生成:\n{txt}"
+                if self._view.export_srt.get():
+                    msg += f"\n{transcribe_srt_path(result_path)}"
             messagebox.showinfo("完成", msg, parent=self._view.root)
         elif err_msg is not None:
             messagebox.showerror("失败", err_msg, parent=self._view.root)

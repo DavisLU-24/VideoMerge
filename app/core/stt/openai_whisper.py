@@ -14,7 +14,8 @@ class OpenAIWhisperApiProvider:
     def __init__(self, config: SttConfig) -> None:
         self._config = config
 
-    def transcribe(self, audio_path: Path) -> TranscriptionResult:
+    def transcribe(self, audio_path: Path, *, want_timestamps: bool = False) -> TranscriptionResult:
+        del want_timestamps
         url = f"{self._config.api_base.rstrip('/')}/audio/transcriptions"
         headers = {"Authorization": f"Bearer {self._config.api_key}"}
         data: dict[str, str] = {"model": self._config.model}

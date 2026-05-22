@@ -23,6 +23,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ffprobe", default=None, help="ffprobe 可执行文件路径")
     parser.add_argument("--config", required=True, help="stt_config.json 路径")
     parser.add_argument("--txt", default=None, help="输出 txt 路径（默认同名 .txt）")
+    parser.add_argument(
+        "--export-srt",
+        action="store_true",
+        help="同时生成 .srt（仅腾讯云支持时间轴）",
+    )
     args = parser.parse_args(argv)
 
     ffmpeg_bin = args.ffmpeg
@@ -43,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
             ffprobe_bin=ffprobe_bin,
             config_path=config_path,
             txt_path=txt_path,
+            export_srt=args.export_srt,
         )
         return 0
     except Exception as e:  # noqa: BLE001
