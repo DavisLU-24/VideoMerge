@@ -1,0 +1,8 @@
+{
+  "provider": "openai_whisper",
+  "api_base": "https://api.openai.com/v1",
+  "api_key": "sk-你的密钥",
+  "model": "whisper-1",
+  "language": "zh",
+  "max_audio_mb": 24
+}

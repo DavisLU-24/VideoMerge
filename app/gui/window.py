@@ -6,7 +6,11 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
-from app.core.config import DEFAULT_BOOST_AUDIO, DEFAULT_OUTPUT_DIR
+from app.core.config import (
+    DEFAULT_BOOST_AUDIO,
+    DEFAULT_OUTPUT_DIR,
+    DEFAULT_TRANSCRIBE_AFTER_MERGE,
+)
 from app.gui import widgets
 from app.utils.logger import default_merged_basename
 
@@ -22,6 +26,7 @@ class MainWindow:
         self.output_dir = tk.StringVar(value=str(DEFAULT_OUTPUT_DIR.resolve()))
         self.output_filename = tk.StringVar(value=default_merged_basename())
         self.lossless_only = tk.BooleanVar(value=not DEFAULT_BOOST_AUDIO)
+        self.transcribe_after_merge = tk.BooleanVar(value=DEFAULT_TRANSCRIBE_AFTER_MERGE)
         self._status_text = tk.StringVar(value="就绪")
 
         main = tk.Frame(root, padx=10, pady=10)
@@ -77,6 +82,25 @@ class MainWindow:
         )
         self.chk_lossless.pack(anchor=tk.W, pady=(0, 4))
 
+        transcribe_row = ttk.Frame(main)
+        transcribe_row.pack(fill=tk.X, pady=(0, 2))
+        self.chk_transcribe = ttk.Checkbutton(
+            transcribe_row,
+            text="合并后转文字（远程 API，生成同名 .txt）",
+            variable=self.transcribe_after_merge,
+        )
+        self.chk_transcribe.pack(side=tk.LEFT)
+        self.btn_stt_settings = ttk.Button(transcribe_row, text="转写 API 设置…")
+        self.btn_stt_settings.pack(side=tk.LEFT, padx=(8, 0))
+
+        self.stt_config_status = tk.StringVar(value="")
+        ttk.Label(
+            main,
+            textvariable=self.stt_config_status,
+            foreground="gray",
+            wraplength=680,
+        ).pack(anchor=tk.W, pady=(0, 4))
+
         self.status_line = ttk.Label(main, textvariable=self._status_text)
         self.status_line.pack(anchor=tk.W)
 
@@ -96,6 +120,9 @@ class MainWindow:
 
         self.btn_merge = ttk.Button(main, text="按修改时间合并")
         self.btn_merge.pack(anchor=tk.E, pady=(8, 0))
+
+    def set_stt_config_status(self, text: str) -> None:
+        self.stt_config_status.set(text)
 
     def set_status(self, text: str) -> None:
         self._status_text.set(text)

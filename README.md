@@ -65,6 +65,15 @@ VideoMergeApp/
 
 从 [FFmpeg 官网](https://ffmpeg.org/download.html) 下载 Windows 构建，解压后将其 **`bin`** 目录中的文件复制到 `ffmpeg/` 即可。
 
+## 合并后转文字（远程 API）
+
+勾选 **「合并后转文字（远程 API，生成同名 .txt）」** 后，合并成功会在**独立子进程**中：用本机 `ffmpeg` 提取音频 → 上传到远程语音识别 API → 在与成片同目录生成 **同名 `.txt`**。转写与新的合并任务可并行，互不阻塞。
+
+1. 在界面点击 **「转写 API 设置…」**，填写 `api_key`、`api_base`（支持 OpenAI 兼容 Whisper 接口）并保存（自动生成 `stt_config.json`）。
+2. 需要**联网**；音频会上传至第三方，敏感内容请谨慎使用。
+
+便携包分发时请将 `stt_config.json` 与 exe 放在同一目录（勿将密钥提交到 Git）。
+
 ## 关于合并与音量增强
 
 - **第一段 concat** 仍要求各段编码/容器在「无损拼接」意义下兼容，否则阶段 A 会失败。
